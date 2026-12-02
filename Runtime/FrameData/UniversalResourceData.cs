@@ -198,6 +198,12 @@ namespace UnityEngine.Rendering.Universal
         private TextureHandle _cameraDepthTexture;
 
         /// <summary>
+        /// A full prepass has recorded a direct write to cameraDepthTexture for this camera.
+        /// Consumers must still declare their own Render Graph reads of the texture.
+        /// </summary>
+        public bool cameraDepthTexturePrepassProduced { get; internal set; }
+
+        /// <summary>
         /// Camera normals texture. Contains the scene depth if the DepthNormals Prepass pass is executed.
         /// </summary>
         public TextureHandle cameraNormalsTexture
@@ -359,6 +365,7 @@ namespace UnityEngine.Rendering.Universal
             _additionalShadowsTexture = TextureHandle.nullHandle;
             _cameraOpaqueTexture = TextureHandle.nullHandle;
             _cameraDepthTexture = TextureHandle.nullHandle;
+            cameraDepthTexturePrepassProduced = false;
             _cameraNormalsTexture = TextureHandle.nullHandle;
             _motionVectorColor = TextureHandle.nullHandle;
             _motionVectorDepth = TextureHandle.nullHandle;
