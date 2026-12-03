@@ -14,6 +14,11 @@ namespace UnityEngine.Rendering.Universal
         public string customTitle { private set; get; }
 
         /// <summary>
+        /// The feature uses Volume overrides for runtime activation. Its Renderer Data header omits the activation checkbox.
+        /// </summary>
+        public bool volumeControlsActivation { get; set; }
+
+        /// <summary>
         /// Constructor for the attribute to prevent <c>ScriptableRendererFeatures</c> of same type to be added more than once to a Scriptable Renderer.
         /// </summary>
         /// <param name="customTitle">Sets the custom title for renderer feature.</param>

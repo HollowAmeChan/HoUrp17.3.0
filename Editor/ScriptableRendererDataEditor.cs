@@ -170,8 +170,22 @@ namespace UnityEditor.Rendering.Universal
 
                 // Foldout header
                 EditorGUI.BeginChangeCheck();
-                SerializedProperty activeProperty = serializedRendererFeaturesEditor.FindProperty("m_Active");
-                bool displayContent = CoreEditorUtils.DrawHeaderToggle(EditorGUIUtility.TrTextContent(title, tooltip), renderFeatureProperty, activeProperty, pos => OnContextClick(rendererFeatureObjRef, pos, index), null, null, helpURL);
+                var header = EditorGUIUtility.TrTextContent(title, tooltip);
+                bool volumeControlled = rendererFeatureObjRef.GetType()
+                    .GetCustomAttribute<DisallowMultipleRendererFeature>()?.volumeControlsActivation == true;
+                bool displayContent;
+                if (volumeControlled)
+                {
+                    displayContent = CoreEditorUtils.DrawHeaderFoldout(header, renderFeatureProperty.isExpanded,
+                        documentationURL: helpURL, contextAction: pos => OnContextClick(rendererFeatureObjRef, pos, index));
+                    renderFeatureProperty.isExpanded = displayContent;
+                }
+                else
+                {
+                    SerializedProperty activeProperty = serializedRendererFeaturesEditor.FindProperty("m_Active");
+                    displayContent = CoreEditorUtils.DrawHeaderToggle(header, renderFeatureProperty, activeProperty,
+                        pos => OnContextClick(rendererFeatureObjRef, pos, index), null, null, helpURL);
+                }
                 hasChangedProperties |= EditorGUI.EndChangeCheck();
 
                 // ObjectEditor
@@ -260,7 +274,10 @@ namespace UnityEditor.Rendering.Universal
             serializedObject.Update();
 
             ScriptableObject component = CreateInstance(type);
-            component.name = $"{type.Name}";
+            var feature = type.GetCustomAttribute<DisallowMultipleRendererFeature>();
+            component.name = feature?.volumeControlsActivation == true && !string.IsNullOrEmpty(feature.customTitle)
+                ? feature.customTitle
+                : type.Name;
             Undo.RegisterCreatedObjectUndo(component, "Add Renderer Feature");
 
             // Store this new effect as a sub-asset so we can reference it safely afterwards

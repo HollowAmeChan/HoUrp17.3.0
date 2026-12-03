@@ -614,6 +614,7 @@ namespace UnityEngine.Rendering.Universal
                         using (new CameraRenderingScope(context, camera))
                         {
                             camera.gameObject.TryGetComponent<UniversalAdditionalCameraData>(out var additionalCameraData);
+                            UpdateVolumeFramework(camera, additionalCameraData);
                             RenderSingleCameraInternal(context, camera, ref additionalCameraData);
                         }
                     }

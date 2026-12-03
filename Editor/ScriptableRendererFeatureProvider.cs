@@ -42,8 +42,14 @@ namespace UnityEditor.Rendering.Universal
             tree.Add(new FilterWindow.GroupElement(0, "Renderer Features"));
             var types = TypeCache.GetTypesDerivedFrom<ScriptableRendererFeature>();
             var data = m_Editor.target as ScriptableRendererData;
+            var entries = new List<FeatureElement>();
             foreach (var type in types)
             {
+                // Compatibility aliases and unconstructible types cannot be added as renderer sub-assets.
+                if (!type.IsVisible || type.IsAbstract || type.ContainsGenericParameters
+                    || type.IsDefined(typeof(ObsoleteAttribute), inherit: false))
+                    continue;
+
                 // Check to see if the current renderer feature can be used with the current renderer. If the attribute isn't found then its compatible with everything.
 
                 if (!RendererFeatureSupported(type))
@@ -55,13 +61,17 @@ namespace UnityEditor.Rendering.Universal
                 }
 
                 string path = GetMenuNameFromType(type);
-                tree.Add(new FeatureElement
+                entries.Add(new FeatureElement
                 {
-                    content = new GUIContent(path),
+                    content = EditorGUIUtility.TrTextContent(path,
+                        (Attribute.GetCustomAttribute(type, typeof(TooltipAttribute)) as TooltipAttribute)?.tooltip),
                     level = 1,
                     type = type
                 });
             }
+
+            entries.Sort((left, right) => StringComparer.OrdinalIgnoreCase.Compare(left.content.text, right.content.text));
+            tree.AddRange(entries);
         }
 
         public bool GoToChild(FilterWindow.Element element, bool addIfComponent)
