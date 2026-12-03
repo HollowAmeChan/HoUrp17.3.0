@@ -1147,7 +1147,6 @@ namespace UnityEngine.Rendering.Universal
                     }
                 }
 
-                resourceData.cameraDepthTexturePrepassProduced = !renderToAttachment && hasFullPrepass && depthTarget.IsValid();
             }
 
             // After the prepass completes, we should copy depth if necessary and also render motion vectors. (they're expected to be available whenever depth is)
