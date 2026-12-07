@@ -58,6 +58,7 @@ namespace UnityEngine.Rendering.Universal
 
             public static readonly int _TaaFrameInfluence     = Shader.PropertyToID("_TaaFrameInfluence");
             public static readonly int _TaaVarianceClampScale = Shader.PropertyToID("_TaaVarianceClampScale");
+            public static readonly int _TaaCurrentFrameAlpha = Shader.PropertyToID("_TaaCurrentFrameAlpha");
 
             public static readonly int _CameraDepthTexture = Shader.PropertyToID("_CameraDepthTexture");
         }
@@ -91,6 +92,11 @@ namespace UnityEngine.Rendering.Universal
             [SerializeField]
             [FormerlySerializedAs("contrastAdaptiveSharpening")]
             internal float m_ContrastAdaptiveSharpening;
+
+            /// <summary>
+            /// Use spatially filtered current-frame coverage for alpha output. RGB continues to use temporal accumulation.
+            /// </summary>
+            [NonSerialized] public bool useCurrentFrameAlpha;
 
             // Internal API
             [NonSerialized] internal int resetHistoryFrames;      // Number of frames the history is reset. 0 no reset, 1 normal reset, 2 XR reset, -1 infinite (toggle on)
@@ -175,6 +181,7 @@ namespace UnityEngine.Rendering.Universal
 
                 s.resetHistoryFrames     = 0;
                 s.jitterFrameCountOffset = 0;
+                s.useCurrentFrameAlpha = false;
 
                 return s;
             }
@@ -413,6 +420,7 @@ namespace UnityEngine.Rendering.Universal
                 float taaInfluence = taa.resetHistoryFrames == 0 ? taa.m_FrameInfluence : 1.0f;
                 taaMaterial.SetFloat(ShaderConstants._TaaFrameInfluence, taaInfluence);
                 taaMaterial.SetFloat(ShaderConstants._TaaVarianceClampScale, taa.varianceClampScale);
+                taaMaterial.SetFloat(ShaderConstants._TaaCurrentFrameAlpha, taa.useCurrentFrameAlpha ? 1.0f : 0.0f);
 
                 if (taa.quality == TemporalAAQuality.VeryHigh)
                     taaMaterial.SetFloatArray(ShaderConstants._TaaFilterWeights, CalculateFilterWeights(ref taa));
@@ -460,6 +468,7 @@ namespace UnityEngine.Rendering.Universal
 
             internal bool taaLowPrecisionSource;
             internal bool taaAlphaOutput;
+            internal bool taaCurrentFrameAlpha;
         }
 
         internal static void Render(RenderGraph renderGraph, Material taaMaterial, UniversalCameraData cameraData, ref TextureHandle srcColor, ref TextureHandle srcDepth, ref TextureHandle srcMotionVectors, ref TextureHandle dstColor)
@@ -527,11 +536,13 @@ namespace UnityEngine.Rendering.Universal
                 }
 
                 passData.taaAlphaOutput = cameraData.isAlphaOutputEnabled;
+                passData.taaCurrentFrameAlpha = taa.useCurrentFrameAlpha;
 
                 builder.SetRenderFunc(static (TaaPassData data, RasterGraphContext context) =>
                 {
                     data.material.SetFloat(ShaderConstants._TaaFrameInfluence, data.taaFrameInfluence);
                     data.material.SetFloat(ShaderConstants._TaaVarianceClampScale, data.taaVarianceClampScale);
+                    data.material.SetFloat(ShaderConstants._TaaCurrentFrameAlpha, data.taaCurrentFrameAlpha ? 1.0f : 0.0f);
                     data.material.SetTexture(ShaderConstants._TaaAccumulationTex, data.srcTaaAccumTex);
                     data.material.SetTexture(ShaderConstants._TaaMotionVectorTex, data.srcMotionVectorTex);
                     data.material.SetTexture(ShaderConstants._CameraDepthTexture, data.srcDepthTex);

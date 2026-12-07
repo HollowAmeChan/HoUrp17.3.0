@@ -282,6 +282,8 @@
     //     0: Bilinear
     //     1: Bilinear + discard history for UVs out of buffer
     //     2: Bicubic (5 taps)
+    float _TaaCurrentFrameAlpha;
+
     half4 DoTemporalAA(Varyings input, int clampQuality, int motionQuality, int historyQuality, int centralFiltering)
     {
         UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -365,6 +367,8 @@
         half4 dstSceneColor = WorkingSpaceToScene(workingColor);
 
         #if _ENABLE_ALPHA_OUTPUT
+            if (_TaaCurrentFrameAlpha > 0.5)
+                dstSceneColor.a = saturate(colorCenter.a);
             return max(dstSceneColor, 0.0);
         #else
             // NOTE: The compiler should eliminate .w computation since it doesn't affect the output.
