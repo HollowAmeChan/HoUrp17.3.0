@@ -1996,14 +1996,18 @@ namespace UnityEngine.Rendering.Universal
 
         static private void ScaleViewport(RasterCommandBuffer cmd, RTHandle sourceTextureHdl, RTHandle dest, UniversalCameraData cameraData, bool hasFinalPass)
         {
-            RenderTargetIdentifier cameraTarget = BuiltinRenderTextureType.CameraTarget;
+            RenderTargetIdentifier cameraTarget = cameraData.targetTexture != null
+                ? new RenderTargetIdentifier(cameraData.targetTexture)
+                : BuiltinRenderTextureType.CameraTarget;
 #if ENABLE_VR && ENABLE_XR_MODULE
             if (cameraData.xr.enabled)
                 cameraTarget = cameraData.xr.renderTarget;
 #endif
             if (dest.nameID == cameraTarget || cameraData.targetTexture != null)
             {
-                if (hasFinalPass || !cameraData.resolveFinalTarget)
+                // A pass after UberPost can force an intermediate even on the last camera,
+                // without scheduling FinalPost. Only the actual camera target uses pixelRect.
+                if (hasFinalPass || !cameraData.resolveFinalTarget || dest.nameID != cameraTarget)
                 {
                     // Inside the camera stack the target is the shared intermediate target, which can be scaled with render scale.
                     // camera.pixelRect is the viewport of the final target in pixels, so it cannot be used for the intermediate target.
