@@ -15,6 +15,17 @@ using static UnityEngine.Camera;
 
 namespace UnityEngine.Rendering.Universal
 {
+    /// <summary>Limits real-time shadows for a single render request. Never enables disabled lights.</summary>
+    public enum SingleCameraShadowMode
+    {
+        /// <summary>Inherit the camera, pipeline and light settings.</summary>
+        [InspectorName("全部阴影")] All = 0,
+        /// <summary>Only render the main light's shadow map.</summary>
+        [InspectorName("仅主灯阴影")] MainLightOnly = 1,
+        /// <summary>Skip all real-time shadow maps.</summary>
+        [InspectorName("无阴影")] None = 2
+    }
+
     /// <summary>
     /// The main class for the Universal Render Pipeline (URP).
     /// </summary>
@@ -615,7 +626,7 @@ namespace UnityEngine.Rendering.Universal
                         {
                             camera.gameObject.TryGetComponent<UniversalAdditionalCameraData>(out var additionalCameraData);
                             UpdateVolumeFramework(camera, additionalCameraData);
-                            RenderSingleCameraInternal(context, camera, ref additionalCameraData);
+                            RenderSingleCameraInternal(context, camera, ref additionalCameraData, shadowMode: singleRequest.shadowMode);
                         }
                     }
                 }
@@ -702,7 +713,8 @@ namespace UnityEngine.Rendering.Universal
             RenderSingleCameraInternal(context, camera, ref additionalCameraData, isLastBaseCamera);
         }
 
-        internal static void RenderSingleCameraInternal(ScriptableRenderContext context, Camera camera, ref UniversalAdditionalCameraData additionalCameraData, bool isLastBaseCamera = true)
+        internal static void RenderSingleCameraInternal(ScriptableRenderContext context, Camera camera, ref UniversalAdditionalCameraData additionalCameraData, bool isLastBaseCamera = true,
+            SingleCameraShadowMode shadowMode = SingleCameraShadowMode.All)
         {
             if (additionalCameraData != null && additionalCameraData.renderType != CameraRenderType.Base)
             {
@@ -719,6 +731,10 @@ namespace UnityEngine.Rendering.Universal
             var frameData = GetRenderer(camera, additionalCameraData).frameData;
             var cameraData = CreateCameraData(frameData, camera, additionalCameraData);
             InitializeAdditionalCameraData(camera, additionalCameraData, true, isLastBaseCamera, cameraData);
+            // Scope the request to this frame, before culling and shadow atlas allocation.
+            cameraData.requestedShadowMode = shadowMode;
+            if (shadowMode == SingleCameraShadowMode.None)
+                cameraData.maxShadowDistance = 0.0f;
 #if ENABLE_ADAPTIVE_PERFORMANCE
             if (asset?.useAdaptivePerformance == true)
                 ApplyAdaptivePerformance(cameraData);
@@ -1861,7 +1877,8 @@ namespace UnityEngine.Rendering.Universal
             bool isForwardPlus = renderingMode.HasValue ? renderingMode.Value == RenderingMode.ForwardPlus : false;
 
             shadowData.additionalLightShadowsEnabled = urpAsset.supportsAdditionalLightShadows && (urpAsset.additionalLightsRenderingMode == LightRenderingMode.PerPixel || isForwardPlus);
-            shadowData.supportsAdditionalLightShadows = SystemInfo.supportsShadows && shadowData.additionalLightShadowsEnabled && !lightData.shadeAdditionalLightsPerVertex && cameraRenderShadows;
+            shadowData.supportsAdditionalLightShadows = SystemInfo.supportsShadows && shadowData.additionalLightShadowsEnabled
+                && !lightData.shadeAdditionalLightsPerVertex && cameraRenderShadows && cameraData.requestedShadowMode == SingleCameraShadowMode.All;
 
             // Early out if shadows are not rendered...
             if (!shadowData.supportsMainLightShadows && !shadowData.supportsAdditionalLightShadows)
@@ -2624,6 +2641,9 @@ namespace UnityEngine.Rendering.Universal
         /// </summary>
         public class SingleCameraRequest
         {
+            /// <summary>Shadow limit for this request only. Does not change the camera or lights.</summary>
+            public SingleCameraShadowMode shadowMode = SingleCameraShadowMode.All;
+
             /// <summary>
             /// Target texture
             /// </summary>

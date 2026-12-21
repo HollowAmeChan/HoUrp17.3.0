@@ -535,6 +535,9 @@ namespace UnityEngine.Rendering.Universal
         /// </summary>
         public ref float maxShadowDistance => ref frameData.Get<UniversalCameraData>().maxShadowDistance;
 
+        /// <summary>Real-time shadow limit set by a single-camera render request.</summary>
+        public SingleCameraShadowMode requestedShadowMode => universalCameraData.requestedShadowMode;
+
         /// <summary>
         /// True if post-processing is enabled for this camera.
         /// </summary>

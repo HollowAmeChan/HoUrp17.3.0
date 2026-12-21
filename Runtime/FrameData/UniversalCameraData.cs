@@ -560,6 +560,9 @@ namespace UnityEngine.Rendering.Universal
         /// </summary>
         public float maxShadowDistance;
 
+        /// <summary>Real-time shadow limit set by a single-camera render request.</summary>
+        public SingleCameraShadowMode requestedShadowMode { get; internal set; }
+
         /// <summary>
         /// True if post-processing is enabled for this camera.
         /// </summary>
@@ -713,6 +716,7 @@ namespace UnityEngine.Rendering.Universal
             defaultOpaqueSortFlags = SortingCriteria.None;
             xr = default;
             maxShadowDistance = 0.0f;
+            requestedShadowMode = SingleCameraShadowMode.All;
             postProcessEnabled = false;
             useHoPostProcessing = false;
             captureActions = default;
