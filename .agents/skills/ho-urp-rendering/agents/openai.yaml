@@ -1,0 +1,4 @@
+interface:
+  display_name: "HoURP 渲染管线"
+  short_description: "检查相机抗锯齿、离屏阴影请求及 Render Graph 的资源依赖。"
+  default_prompt: "使用 $ho-urp-rendering 定位离屏相机与主相机阴影不同的原因，按实际渲染路径给出最小验证步骤。"

@@ -1,1 +1,7 @@
 sub-package.*
+# Authoring material stays in Git. The installed manual is Documentation~/.
+/.agents/**
+/AGENTS.md
+/AGENTS.md.meta
+/docs/**
+/docs.meta

@@ -1,26 +1,12 @@
 # Ho Universal Render Pipeline 17.3.0
 
-Ho 渲染体系的 URP 基座，基于 Unity URP 17.3.0 维护，供材质与渲染扩展使用。
+基于 Unity URP 17.3.0 维护的渲染管线，面向 **Unity 6000.3**。HoShader 与 HoUrpExtension 共用这套管线的相机后处理、Render Graph 阴影数据和材质接口。
 
-## 功能
+- **视口与输出**　Scene View 独立抗锯齿，按相机接管图像效果并保留 AA 与最终输出，单相机离屏请求可限制实时阴影。
+- **渲染扩展**　同事件按入队顺序排序，按相机公布附加灯阴影切片，对透明和不透明队列分别声明屏幕阴影读取。
 
-- **URP 渲染基础**：前向 / Forward+、延迟渲染、灯光、阴影、探针、后处理与 Shader Library。
-- **扩展接口**：RendererFeature、自定义渲染 pass、RenderGraph 与兼容模式接口。
-- **Scene View 抗锯齿**：工具栏可切换 Off、MSAA、FXAA、SMAA、TAA；TAA 可配合 Always Refresh 持续收敛。
-- **明确的 pass 排序**：同一渲染事件按入队顺序执行，便于组织 Ho 各模块的先后依赖。
-- **反射探针更新**：更换 Cubemap 或分辨率时刷新反射图集缓存。
+先安装 [HoURP Config 17.0.3](https://github.com/HollowAmeChan/HoUrpConfig17.0.3)，再从 [Releases](https://github.com/HollowAmeChan/HoUrp17.3.0/releases) 安装管线。包 ID 保留 `com.unity.render-pipelines.universal`。具体接口以所选发行批次为准。
 
-面向 Unity 6000.3，包名保留 `com.unity.render-pipelines.universal`。包文档见 [Documentation~](Documentation~/)。
+[使用手册](Documentation~/index.md) · [研发索引](https://github.com/HollowAmeChan/HoUrp17.3.0/blob/main/docs/README.md) · [维护技能](https://github.com/HollowAmeChan/HoUrp17.3.0/blob/main/.agents/skills/ho-urp-rendering/SKILL.md)
 
-## Ho 渲染体系相关仓库
-
-| 仓库 | 用途 |
-| --- | --- |
-| [HoUrpConfig17.0.3](https://github.com/HollowAmeChan/HoUrpConfig17.0.3) | URP Shader 配置 |
-| [lilToon-URP-Extensions](https://github.com/HollowAmeChan/lilToon-URP-Extensions) | 光照、阴影、反射与后处理扩展 |
-| HoShader | 下一代材质底座，项目正在迁移，仓库目前为私有 |
-| [HoUnityTools](https://github.com/HollowAmeChan/HoUnityTools) | 角色、动画与创作工具 |
-
-## 日期版本与安装包
-
-推送默认分支后自动发布日期版本（`YYYYMMDD-HHMMSS`）与 Unity 安装包；在 GitHub Releases 下载 `.tgz`，通过 Package Manager 从 tarball 安装。版本对齐、手动发布与安装说明见 [发布说明](.github/RELEASING.md)。
+上游 Universal Render Pipeline 由 Unity Technologies 提供。保留 [许可](LICENSE.md) 与 [第三方声明](Third%20Party%20Notices.md)。
