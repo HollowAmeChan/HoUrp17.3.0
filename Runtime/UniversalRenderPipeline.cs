@@ -1083,7 +1083,9 @@ namespace UnityEngine.Rendering.Universal
                     // Update volumeframework before initializing additional camera data
                     UpdateVolumeFramework(baseCamera, baseCameraAdditionalData);
 
-                    ContextContainer frameData = renderer.frameData;
+                    // A begin-camera callback can rebuild the renderer, for example while rendering
+                    // a planar reflection. Allocate on the current renderer that will consume the data.
+                    ContextContainer frameData = GetRenderer(baseCamera, baseCameraAdditionalData).frameData;
                     UniversalCameraData baseCameraData = CreateCameraData(frameData, baseCamera, baseCameraAdditionalData);
 
 #if ENABLE_VR && ENABLE_XR_MODULE

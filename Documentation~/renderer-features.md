@@ -11,6 +11,12 @@
 | 已挂载但无 Pass | 检查 `isActive`、当前相机类型与功能自己的入队条件。标题属性只改变编辑器呈现，无法替代运行时检查或自动创建 Volume |
 | 后处理叠色或没有原生 Bloom | 按相机查看 [HoPostProcessingDiagnostics](camera-and-post.md#按相机接管图像效果)，核对提供者和图像 Pass 是否使用相同的启用条件 |
 
+## 反射相机与主相机的帧数据
+
+在 \`beginCameraRendering\` 回调中请求离屏反射时，Unity 可能在回调期间重建 Renderer。即使相机的 Renderer 索引相同，实例也可能改变。[基础相机的渲染路径](../Runtime/UniversalRenderPipeline.cs) 在回调和 Volume 更新之后重新解析 Renderer，并在该实例的帧容器上创建相机数据。扩展应使用当前回调提供的相机和当前 Pass 的 \`ContextContainer\`，不要跨相机缓存帧数据。
+
+若首次打开场景时在 \`OnCameraPreCull\` 读取 \`UniversalCameraData\` 失败，记录主视图与嵌套视图的相机、Renderer 实例及各自的输出目标。用空缓存和再次打开两种条件比较。首个读取失败的 Feature 只能说明错误被发现的位置。
+
 ## 同一渲染事件的次序
 
 [ScriptableRenderer](../Runtime/ScriptableRenderer.cs) 优先比较 `renderPassEvent`，相同事件再比较 `EnqueuePass` 的调用顺序。依赖前一个结果时，保证生成在先、消费在后。不同事件的次序仍由事件值决定。
