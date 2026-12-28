@@ -9,4 +9,6 @@
 
 [使用手册](Documentation~/index.md) · [研发索引](https://github.com/HollowAmeChan/HoUrp17.3.0/blob/main/docs/README.md) · [维护技能](https://github.com/HollowAmeChan/HoUrp17.3.0/blob/main/.agents/skills/ho-urp-rendering/SKILL.md)
 
+**[下载 AI 技能](https://github.com/HollowAmeChan/HoUrp17.3.0/releases/latest)**　解压同页的 `HoUrp17.3.0-Skills-v*.zip`，将 `ho-urp-rendering` 文件夹复制到项目根目录的 `.agents/skills/`。
+
 上游 Universal Render Pipeline 由 Unity Technologies 提供。保留 [许可](LICENSE.md) 与 [第三方声明](Third%20Party%20Notices.md)。
